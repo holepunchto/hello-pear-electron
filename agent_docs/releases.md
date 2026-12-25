@@ -5,15 +5,11 @@
 > facts — the code is the reference for everything else. Index:
 > [AGENTS.md](../AGENTS.md).
 
-- `integrate.yml`: lint only — no build, no tests. `build-release.yml`: manual
-  dispatch, five per-platform jobs gated on the GitHub `release` environment
-  (signing secrets live there); covers only "make distributables" — `pear build`
-  and staging stay manual.
+- `integrate.yml` runs lint. [Build Electron](../README.md#ci-configuration) in
+  `hello-pear-ci-build` produces distributables. Run `pear build` and stage separately.
 - `publish.yml` npm-publishes on any `v*` tag (what `npm version` creates) — don't
   tag unless releasing.
-- Rebrand trap: CI lowercases `productName` with `tr` only, but the snap/flatpak
-  makers also replace non-`[a-z0-9-]` chars — a `productName` with spaces or
-  punctuation breaks the Linux jobs' artifact lookup.
+- The shared builder prefixes artifact names with the source repository name.
 - `package.json#upgrade` decides the release line — every build follows the link it
   ships with. `pear.json#multisig` derives the production key: **any edit = new
   key**.
