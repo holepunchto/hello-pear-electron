@@ -18,12 +18,12 @@ End-to-end boilerplate for embedding [pear-runtime][pear-runtime] into [Electron
 - [Development](#development)
   - [Install](#install)
   - [Start](#start)
+- [Builds and signing](#builds-and-signing)
 - [Architecture](#architecture)
   - [Updates](#updates)
   - [Storage](#storage)
   - [Workers](#workers)
 - [Peer-to-Peer Deployments](#deployments)
-- [CI Configuration](#ci-configuration)
 - [Store Submissions](#store-submissions)
   - [Flathub](#flathub)
   - [Snap](#snap)
@@ -91,6 +91,23 @@ To enable updates for testing update flow in local development use
 ```sh
 npm start -- --updates
 ```
+
+<a name="ci-configuration"></a>
+
+## Builds and signing <a name="builds-and-signing"></a>
+
+1. Fork [`hello-pear-ci-build`](https://github.com/holepunchto/hello-pear-ci-build) and enable GitHub Actions in your fork. For private source, use a [private copy of the builder](https://github.com/holepunchto/hello-pear-ci-build#private-electron-and-mobile-repositories) instead.
+2. Configure any required secrets in the CI repository. Public apps need none for unsigned builds. If the builder cannot read a private app, add its read-only deploy key as `PEAR_ELECTRON_SOURCE_SSH_KEY`.
+3. In your fork, open **Actions → Build Electron → Run workflow**.
+4. Set `repository` to your app’s `owner/repo` (for example, `holepunchto/hello-pear-electron`) and `ref` to the branch, tag or commit to build. If `package.json` still has the placeholder, enter the public link from `pear touch` in `upgrade-key`.
+
+Download the Linux packages, macOS DMGs and portable Windows ZIP from **Artifacts**.
+
+To build locally, run [`npm run make`](#script-make-linux) on the target platform.
+
+- **macOS** — Set `MAC_CODESIGN_IDENTITY` for signing and `KEYCHAIN_PROFILE` for notarization.
+- **Mac App Store** — Set `MAS_DISTRIBUTION_IDENTITY`, `MAS_INSTALLER_DISTRIBUTION_IDENTITY` and `MAS_PROVISIONING_PROFILE`, then run `npm run make:mas`.
+- **Windows** — Set `WINDOWS_SIGN_HOOK` to your signing module. The certificate subject must match the `Publisher` in [AppxManifest.xml](build/AppxManifest.xml).
 
 ## Architecture
 
@@ -248,25 +265,6 @@ graph TD
     C --> L(7c. Set upgrade to Multisig Link)
     L --> Req
 ```
-
-## CI Configuration <a name="ci-configuration"></a>
-
-Create a GitHub environment (Settings -> Environments) named `release`. Run the `Build Release` workflow to build in CI. This workflow requires these secrets for signed builds:
-
-| Secret                    | Platform | Notes                                                       |
-| ------------------------- | -------- | ----------------------------------------------------------- |
-| `CERTIFICATE_P12`         | `darwin` | Base64 export of Developer ID Application `.p12`            |
-| `CERTIFICATE_PASSWORD`    | `darwin` | Password used to export the `.p12`                          |
-| `MAC_CODESIGN_IDENTITY`   | `darwin` | e.g. `Developer ID Application: Name (TEAMID)`              |
-| `APPLE_ID`                | `darwin` | Apple Developer account email                               |
-| `APPLE_PASSWORD`          | `darwin` | App-specific password (not the account password)            |
-| `APPLE_TEAM_ID`           | `darwin` | Membership details at <https://developer.apple.com/account> |
-| `WINDOWS_CERT_PFX_BASE64` | `win32`  | Base64 export of Windows `.pfx`                             |
-| `WINDOWS_CERT_PASSWORD`   | `win32`  | Password for the Windows `.pfx`                             |
-
-- macOS signing requires an [Apple Developer Program](https://developer.apple.com) membership.
-- Windows certificate 'subject' must match the `Publisher` in [AppxManifest.xml](build/AppxManifest.xml).
-- Linux builds are not signed, no configuration needed.
 
 ## Store Submissions <a name="store-submissions"></a>
 

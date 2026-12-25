@@ -13,9 +13,8 @@
 - `AppxManifest.xml`: Publisher CN must equal the signing cert's CN and stay stable
   across builds or Windows rejects OTA updates. Rebrand fields appear in several
   places; only Version is auto-synced.
-- macOS signing activates only when `MAC_CODESIGN_IDENTITY` is set
-  (+ `KEYCHAIN_PROFILE` for notarization). The `APPLE_*` vars in the README are
-  consumed by the CI action, **not** by `forge.config.js`.
+- For local Developer ID builds, Forge reads `MAC_CODESIGN_IDENTITY` for signing
+  and `KEYCHAIN_PROFILE` for notarization.
 - The snap maker force-sets `base: core24`, strict confinement, name/version and
   the app command (`HelloPear --no-sandbox`) **after** merging config — overriding
   those in the `snapcraft` block is silently ignored.

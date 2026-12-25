@@ -43,7 +43,7 @@ well-formed key committed.
   entry (hypercore and hyperswarm ship the same map). Dev silently resolves a hoisted
   npm shim, the packaged app prunes it — the worker then dies at boot with
   `MODULE_NOT_FOUND` and the UI shows nothing but a dead backend
-- `productName` ↔ `AppxManifest.xml` Identity ↔ CI artifact names ↔ storage dirs
+- `productName` ↔ `AppxManifest.xml` Identity ↔ packaged app names ↔ storage dirs
 - `AppxManifest.xml` Publisher CN ↔ Windows signing cert (stable across builds)
 - `pear.json#multisig`: **any edit = different production key**
 - `package.json#version` ↔ generated package metadata (AppImage/Snap/MSIX/Flatpak) ↔ release metadata (metainfo.xml <release>, Flatpak URLs + sha512)
